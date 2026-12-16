@@ -5,9 +5,18 @@ const FAM={Helvetica:'Helvetica,Arial,sans-serif',Times:'"Times New Roman",Times
 const FN={Helvetica:['Helvetica','HelveticaBold','HelveticaOblique','HelveticaBoldOblique'],Times:['TimesRoman','TimesRomanBold','TimesRomanItalic','TimesRomanBoldItalic'],Courier:['Courier','CourierBold','CourierOblique','CourierBoldOblique']};
 const fnt=()=>({f:$('#fam').value,b:$('#bb').classList.contains('on'),i:$('#bi').classList.contains('on')});
 const css=a=>`font-family:${FAM[a.f||'Helvetica']};font-weight:${a.b?700:400};font-style:${a.i?'italic':'normal'}`;
+function inferFont(item,styles){
+  const st=styles?.[item.fontName]||{};
+  const raw=String(st.fontFamily||item.fontName||'').toLowerCase();
+  let f='Helvetica';
+  if(/times|serif|georgia|garamond|cambria|palatino/.test(raw))f='Times';
+  else if(/courier|mono|consolas|menlo|typewriter/.test(raw))f='Courier';
+  const name=String(item.fontName||'').toLowerCase();
+  return {f,b:/bold|black|heavy|demi/.test(raw+' '+name),i:/italic|oblique/.test(raw+' '+name),family:st.fontFamily||''};
+}
 function editor(ov,o){
   const i=document.createElement('textarea');i.className='ti';i.wrap='off';i.rows=1;i.value=o.v||'';
-  i.style.cssText=`left:${o.x}px;top:${o.y}px;font-size:${o.s*S}px;color:${o.c};background:${o.bg};${css(o.fo)}`;
+  i.style.cssText=`left:${o.x}px;top:${o.y}px;font-size:${o.s*S}px;color:${o.c};background:${o.bg};${o.fo?.family?`font-family:${JSON.stringify(o.fo.family)},${FAM[o.fo.f||'Helvetica']};`:''}${css(o.fo)}`;
   const fit=()=>{i.style.height='auto';i.style.width='20px';i.style.height=i.scrollHeight+'px';i.style.width=Math.max(i.scrollWidth+10,o.w||0,70)+'px'};
   let done=false;const end=()=>{if(done)return;done=true;const v=i.value;i.remove();o.commit(v)};
   i.oninput=fit;i.onblur=end;
@@ -76,7 +85,7 @@ async function render(){
   $('#empty').hidden=pages.length>0;$('#dl').disabled=!pages.length;
   for(const [n,p] of pages.entries()){
     const pg=await docs[p.d].pdf.getPage(p.i),vp=pg.getViewport({scale:S});
-    const tc=await pg.getTextContent(),items=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>{const m=pdfjsLib.Util.transform(vp.transform,t.transform),fh=Math.hypot(m[2],m[3]);return{x:m[4],y:m[5]-fh*.95,w:t.width*S,h:fh*1.2,bl:m[5],s:fh/S,v:t.str}});
+    const tc=await pg.getTextContent(),items=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>{const m=pdfjsLib.Util.transform(vp.transform,t.transform),fh=Math.hypot(m[2],m[3]),fo=inferFont(t,tc.styles);return{x:m[4],y:m[5]-fh*.95,w:Math.max(2,Math.abs(t.width*S)),h:Math.max(2,fh),bl:m[5],s:fh/S,v:t.str,fo}});
     if(my!==rid)return;
     const w=document.createElement('div');w.className='page';
     w.innerHTML=`<div class="bar"><span>Página ${n+1} de ${pages.length}</span><span><button data-a="up" title="Mover para cima">↑</button> <button data-a="dn" title="Mover para baixo">↓</button> <button data-a="rm" title="Excluir página">🗑</button></span></div><div class="wrap"><div class="sheet" style="width:${vp.width}px;height:${vp.height}px"><canvas class="pdf"></canvas><canvas class="ink"></canvas><div class="ov ${tool}"></div></div></div>`;
@@ -99,10 +108,10 @@ async function render(){
 function bind(p,sheet,ov,items){
   let cur=null;
   for(const it of items){
-    const hl=document.createElement('div');hl.className='hl';hl.style.cssText=`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
+    const hl=document.createElement('div');hl.className='hl';hl.style.cssText=`left:${it.x+0.5}px;top:${it.y+0.5}px;width:${Math.max(1,it.w-1)}px;height:${Math.max(1,it.h-1)}px`;
     hl.onpointerdown=e=>{
       e.preventDefault();e.stopPropagation();
-      const fo=fnt();editor(ov,{x:it.x,y:it.bl-it.s*S*.95,s:it.s,c:'#000',bg:'#fff',w:it.w+24,v:it.v,fo,commit:v=>{if(v!==it.v){p.a.push(Object.assign({t:'e',x:it.x,y:it.y,w:it.w,h:it.h,bl:it.bl,s:it.s,v},fo));hist.push(p);texts(p,ov)}}});
+      const fo=it.fo||fnt();editor(ov,{x:it.x,y:it.bl-it.s*S*.95,s:it.s,c:'#000',bg:'#fff',w:it.w+8,v:it.v,fo,commit:v=>{if(v!==it.v){p.a.push(Object.assign({t:'e',x:it.x,y:it.y,w:it.w,h:it.h,bl:it.bl,s:it.s,v},fo));hist.push(p);texts(p,ov)}}});
     };
     ov.append(hl);
   }
@@ -115,11 +124,11 @@ function bind(p,sheet,ov,items){
     if(tool==='text'){
       const fo=fnt();editor(ov,{x,y,s,c,bg:'rgba(37,99,235,.08)',fo,commit:v=>{if(v.trim()){p.a.push(Object.assign({t:'t',x,y,s,c,v},fo));hist.push(p);texts(p,ov)}}});
     }else{
-      cur={t:'d',c,w:Math.max(1.5,s/6*S),pts:[[x,y]]};p.a.push(cur);hist.push(p);ov.setPointerCapture(e.pointerId);ink(p,sheet);
+      cur={t:'d',c,w:Math.max(1.5,s/6*S),pts:[[x,y]],start:[x,y],moved:false};p.a.push(cur);ov.setPointerCapture(e.pointerId);
     }
   };
-  ov.onpointermove=e=>{if(!cur)return;cur.pts.push(pos(e));ink(p,sheet)};
-  ov.onpointerup=ov.onpointercancel=()=>{cur=null};
+  ov.onpointermove=e=>{if(!cur)return;const q=pos(e);if(Math.hypot(q[0]-cur.start[0],q[1]-cur.start[1])>2)cur.moved=true;cur.pts.push(q);if(cur.moved)ink(p,sheet)};
+  ov.onpointerup=ov.onpointercancel=()=>{if(cur){if(cur.moved)hist.push(p);else p.a.pop();ink(p,sheet)}cur=null};
 }
 $('#dl').onclick=async()=>{
   const btn=$('#dl');btn.disabled=true;

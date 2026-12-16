@@ -30,7 +30,7 @@ input[type=range]{width:90px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 #toast.s{opacity:1}
 .wrap{overflow-x:auto;max-width:100%}
-.hl{position:absolute;outline:1px dashed rgba(37,99,235,.55);cursor:pointer;display:none}.ov.edit .hl{display:block}.hl:hover{background:rgba(37,99,235,.18)}.ov.edit{cursor:default}#hint{background:var(--card);color:var(--mut);padding:6px 14px;font-size:13px;border-bottom:1px solid var(--bd)}
+.hl{position:absolute;outline:1px dashed rgba(37,99,235,.55);cursor:pointer;display:none;pointer-events:none}.ov.edit .hl{display:block;pointer-events:auto}.hl:hover{background:rgba(37,99,235,.18)}.ov.edit{cursor:default}#hint{background:var(--card);color:var(--mut);padding:6px 14px;font-size:13px;border-bottom:1px solid var(--bd)}
 textarea.ti{resize:none;overflow:hidden;display:block;border-radius:0}select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 8px}
 .ov.img{cursor:copy}.t.im{pointer-events:auto;cursor:move;touch-action:none;outline:1px dashed transparent}.im:hover{outline-color:var(--ac)}.im img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}.rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:var(--ac);border-radius:3px;cursor:nwse-resize;display:none}.im:hover .rz{display:block}/* Ajustes responsivos */
 header { gap: 8px; }
