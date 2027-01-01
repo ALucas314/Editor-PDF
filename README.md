@@ -42,3 +42,7 @@ Abra `index.html` em um navegador moderno. Para um teste mais fiel ao ambiente p
 ## Melhorias
 
 Projeto em constante evolução, recebendo melhorias e novas funcionalidades.
+
+## Objetivo do projeto
+
+Facilitar a edição de arquivos PDF, oferecendo recursos práticos para os usuários.
