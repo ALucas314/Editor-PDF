@@ -1,5 +1,9 @@
 # PDF Simples
 
+## Melhorias
+
+Projeto em constante evolução, recebendo melhorias e novas funcionalidades.
+
 Editor de PDF que funciona diretamente no navegador, sem servidor e sem enviar os documentos para uma API.
 
 ## Recursos
