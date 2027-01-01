@@ -1,9 +1,5 @@
 # PDF Simples
 
-## Melhorias
-
-Projeto em constante evolução, recebendo melhorias e novas funcionalidades.
-
 Editor de PDF que funciona diretamente no navegador, sem servidor e sem enviar os documentos para uma API.
 
 ## Recursos
@@ -42,3 +38,7 @@ Abra `index.html` em um navegador moderno. Para um teste mais fiel ao ambiente p
 - Os PDFs são processados localmente no navegador.
 - Bibliotecas de terceiros estão em `assets/vendor/`; seus avisos de licença originais foram mantidos nos arquivos.
 - Em telas estreitas, a barra de ferramentas reorganiza os controles e as páginas podem ser roladas horizontalmente quando forem maiores que a tela.
+
+## Melhorias
+
+Projeto em constante evolução, recebendo melhorias e novas funcionalidades.
